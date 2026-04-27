@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
-import { postsApi } from "../api/client";
+import { postsApi, toDatetimeLocal } from "../api/client";
 
 const PLATFORMS = ["youtube", "instagram", "twitter", "tiktok", "linkedin"];
 const STATUSES = ["draft", "scheduled", "published", "failed"];
@@ -31,9 +31,7 @@ export default function PostEdit() {
         setForm({
           title: p.title,
           platform: p.platform,
-          scheduled_at: p.scheduled_at
-            ? new Date(p.scheduled_at).toISOString().slice(0, 16)
-            : "",
+          scheduled_at: p.scheduled_at ? toDatetimeLocal(p.scheduled_at) : "",
           status: p.status,
         });
       })

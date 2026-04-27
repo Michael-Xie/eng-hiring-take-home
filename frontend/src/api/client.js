@@ -53,3 +53,41 @@ export const postsApi = {
     api(`/posts/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
   delete: (id) => api(`/posts/${id}`, { method: "DELETE" }),
 };
+
+export const seriesApi = {
+  list: (params = {}) => {
+    const q = new URLSearchParams(params).toString();
+    return api(`/series${q ? `?${q}` : ""}`);
+  },
+  get: (id) => api(`/series/${id}`),
+  create: (data) =>
+    api("/series", { method: "POST", body: JSON.stringify(data) }),
+  update: (id, data) =>
+    api(`/series/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  delete: (id) => api(`/series/${id}`, { method: "DELETE" }),
+};
+
+/**
+ * The backend stores datetimes in UTC but returns them without a
+ * timezone suffix (naive). Append 'Z' so JavaScript parses them as
+ * UTC rather than local time.
+ */
+export function parseApiDateTime(value) {
+  if (!value) return null;
+  if (typeof value === "string" && !/[Zz]|[+-]\d{2}:\d{2}$/.test(value)) {
+    return new Date(value + "Z");
+  }
+  return new Date(value);
+}
+
+/**
+ * Convert an API datetime string to the `YYYY-MM-DDTHH:mm` format
+ * expected by `<input type="datetime-local">` in the browser's
+ * local timezone.
+ */
+export function toDatetimeLocal(isoString) {
+  const d = parseApiDateTime(isoString);
+  if (!d || isNaN(d)) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}

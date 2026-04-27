@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { postsApi } from "../api/client";
+import { postsApi, seriesApi, parseApiDateTime } from "../api/client";
 import { format } from "date-fns";
 
 export default function PostsList() {
   const [posts, setPosts] = useState([]);
+  const [seriesMap, setSeriesMap] = useState({});
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState({ status: "", platform: "" });
 
@@ -13,10 +14,13 @@ export default function PostsList() {
     const params = {};
     if (filter.status) params.status = filter.status;
     if (filter.platform) params.platform = filter.platform;
-    postsApi
-      .list(params)
-      .then((data) => {
-        if (!cancelled) setPosts(data);
+    Promise.all([postsApi.list(params), seriesApi.list()])
+      .then(([postsData, seriesData]) => {
+        if (cancelled) return;
+        const map = {};
+        seriesData.forEach((s) => { map[s.id] = s.name; });
+        setSeriesMap(map);
+        setPosts(postsData);
       })
       .catch(() => {})
       .finally(() => {
@@ -64,13 +68,14 @@ export default function PostsList() {
               <th>Platform</th>
               <th>Scheduled</th>
               <th>Status</th>
+              <th>Series</th>
               <th></th>
             </tr>
           </thead>
           <tbody>
             {posts.length === 0 ? (
               <tr>
-                <td colSpan={5}>No posts yet. <Link to="/posts/new">Create one</Link>.</td>
+                <td colSpan={6}>No posts yet. <Link to="/posts/new">Create one</Link>.</td>
               </tr>
             ) : (
               posts.map((p) => (
@@ -79,10 +84,17 @@ export default function PostsList() {
                   <td><span className="platform">{p.platform}</span></td>
                   <td>
                     {p.scheduled_at
-                      ? format(new Date(p.scheduled_at), "MMM d, yyyy HH:mm")
+                      ? format(parseApiDateTime(p.scheduled_at), "MMM d, yyyy HH:mm")
                       : "—"}
                   </td>
                   <td><span className={`status status-${p.status}`}>{p.status}</span></td>
+                  <td>
+                    {p.series_id ? (
+                      <Link to={`/series/${p.series_id}`} className="platform">{seriesMap[p.series_id] || "Series"}</Link>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
                   <td>
                     <Link to={`/posts/${p.id}/edit`} className="btn small">Edit</Link>
                   </td>
