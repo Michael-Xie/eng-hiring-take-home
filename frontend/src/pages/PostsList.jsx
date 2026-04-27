@@ -64,13 +64,14 @@ export default function PostsList() {
               <th>Platform</th>
               <th>Scheduled</th>
               <th>Status</th>
+              <th>Series</th>
               <th></th>
             </tr>
           </thead>
           <tbody>
             {posts.length === 0 ? (
               <tr>
-                <td colSpan={5}>No posts yet. <Link to="/posts/new">Create one</Link>.</td>
+                <td colSpan={6}>No posts yet. <Link to="/posts/new">Create one</Link>.</td>
               </tr>
             ) : (
               posts.map((p) => (
@@ -83,6 +84,13 @@ export default function PostsList() {
                       : "—"}
                   </td>
                   <td><span className={`status status-${p.status}`}>{p.status}</span></td>
+                  <td>
+                    {p.series_id ? (
+                      <Link to={`/series/${p.series_id}`} className="platform">Series</Link>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
                   <td>
                     <Link to={`/posts/${p.id}/edit`} className="btn small">Edit</Link>
                   </td>
