@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user_id
+from app.api.utils import has_platform_collision
 from app.core.database import get_db
 from app.models.post import Post
 from app.schemas.post import PostCreate, PostUpdate, PostResponse
@@ -34,12 +35,22 @@ async def create_post(
     db: Annotated[AsyncSession, Depends(get_db)],
     user_id: Annotated[int, Depends(get_current_user_id)],
 ):
+    if data.scheduled_at and await has_platform_collision(
+        db, user_id, data.platform, data.scheduled_at
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Another post on this platform is scheduled within 15 minutes",
+        )
+
     post = Post(
         title=data.title,
         platform=data.platform,
         scheduled_at=data.scheduled_at,
         status=data.status,
         owner_id=user_id,
+        series_id=data.series_id,
+        position=data.position,
     )
     db.add(post)
     await db.commit()
@@ -71,7 +82,20 @@ async def update_post(
     post = result.scalar_one_or_none()
     if not post:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found")
-    for k, v in data.model_dump(exclude_unset=True).items():
+
+    update_data = data.model_dump(exclude_unset=True)
+    new_scheduled = update_data.get("scheduled_at", post.scheduled_at)
+    new_platform = update_data.get("platform", post.platform)
+
+    if new_scheduled and await has_platform_collision(
+        db, user_id, new_platform, new_scheduled, exclude_post_id=post.id
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Another post on this platform is scheduled within 15 minutes",
+        )
+
+    for k, v in update_data.items():
         setattr(post, k, v)
     await db.commit()
     await db.refresh(post)

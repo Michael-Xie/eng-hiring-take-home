@@ -3,6 +3,8 @@ from typing import Optional, Literal, Union
 
 from pydantic import BaseModel, Field, model_validator
 
+from app.schemas.post import PostResponse
+
 
 class SeriesBase(BaseModel):
     name: str
@@ -67,5 +69,4 @@ class SeriesResponse(BaseModel):
 
 
 class SeriesWithPostsResponse(SeriesResponse):
-    from app.schemas.post import PostResponse
     posts: list[PostResponse] = []
