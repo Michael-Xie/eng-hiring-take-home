@@ -4,6 +4,7 @@ from typing import Annotated, Optional
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy import select, delete, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.api.deps import get_current_user_id
 from app.api.utils import has_platform_collision
@@ -154,7 +155,14 @@ async def create_series(
         db.add(post)
 
     await db.commit()
-    await db.refresh(series)
+
+    # Eagerly load posts for the response
+    result = await db.execute(
+        select(Series)
+        .where(Series.id == series.id, Series.owner_id == user_id)
+        .options(selectinload(Series.posts))
+    )
+    series = result.scalar_one()
     return series
 
 
@@ -165,7 +173,9 @@ async def get_series(
     user_id: Annotated[int, Depends(get_current_user_id)],
 ):
     result = await db.execute(
-        select(Series).where(Series.id == series_id, Series.owner_id == user_id)
+        select(Series)
+        .where(Series.id == series_id, Series.owner_id == user_id)
+        .options(selectinload(Series.posts))
     )
     series = result.scalar_one_or_none()
     if not series:

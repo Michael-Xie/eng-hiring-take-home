@@ -15,7 +15,7 @@ class SeriesBase(BaseModel):
     interval: int = Field(..., ge=1, le=30)
     days_of_week: Optional[list[str]] = None
     end_type: Literal["count", "until"]
-    end_value: Union[int, str] = Field(..., ge=1)
+    end_value: Union[int, str]
 
     @model_validator(mode="after")
     def validate_weekly(self):
