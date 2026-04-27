@@ -1,5 +1,7 @@
 # Content Series Implementation Plan
 
+> **Note:** This plan guided the implementation. Minor divergences in the actual code include: (1) timezone helper utilities `parseApiDateTime()` and `toDatetimeLocal()` added to the frontend API client to fix UTC→local display bugs; (2) SeriesDetail uses Save/Cancel buttons for reschedule instead of `onBlur`; (3) PostsList shows actual series names rather than a generic "View series" link; (4) collision tests live in `test_posts_collision.py` instead of being appended to `test_posts.py`; (5) Python 3.9 compatibility required `Optional[int]` instead of `int | None` and `List[PostResponse]` instead of `list[PostResponse]`; (6) selective deletion also removes `failed` posts in addition to `scheduled` and `draft`; (7) `SeriesBase.end_value` accepts `Union[int, str]` (date strings for `until` mode) rather than plain `int`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Extend the Creator Scheduler to support Content Series — structured sets of posts that follow a predictable schedule, with a 15-minute minimum gap between posts on the same platform.
