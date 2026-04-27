@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { postsApi, seriesApi } from "../api/client";
+import { postsApi, seriesApi, parseApiDateTime } from "../api/client";
 import { format } from "date-fns";
 
 export default function PostsList() {
@@ -84,7 +84,7 @@ export default function PostsList() {
                   <td><span className="platform">{p.platform}</span></td>
                   <td>
                     {p.scheduled_at
-                      ? format(new Date(p.scheduled_at), "MMM d, yyyy HH:mm")
+                      ? format(parseApiDateTime(p.scheduled_at), "MMM d, yyyy HH:mm")
                       : "—"}
                   </td>
                   <td><span className={`status status-${p.status}`}>{p.status}</span></td>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { seriesApi, postsApi, toDatetimeLocal } from "../api/client";
+import { seriesApi, postsApi, toDatetimeLocal, parseApiDateTime } from "../api/client";
 import { format } from "date-fns";
 
 export default function SeriesDetail() {
@@ -137,7 +137,7 @@ export default function SeriesDetail() {
                       />
                     ) : (
                       p.scheduled_at
-                        ? format(new Date(p.scheduled_at), "MMM d, yyyy HH:mm")
+                        ? format(parseApiDateTime(p.scheduled_at), "MMM d, yyyy HH:mm")
                         : "—"
                     )}
                   </td>

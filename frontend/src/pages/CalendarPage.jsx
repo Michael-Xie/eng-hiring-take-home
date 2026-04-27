@@ -3,7 +3,7 @@ import { Calendar, dateFnsLocalizer } from "react-big-calendar";
 import { format, parse, startOfWeek, getDay } from "date-fns";
 import { enUS } from "date-fns/locale";
 import "react-big-calendar/lib/css/react-big-calendar.css";
-import { postsApi } from "../api/client";
+import { postsApi, parseApiDateTime } from "../api/client";
 
 const locales = { "en-US": enUS };
 const localizer = dateFnsLocalizer({
@@ -28,8 +28,8 @@ export default function CalendarPage() {
           .map((p) => ({
             id: p.id,
             title: p.title,
-            start: new Date(p.scheduled_at),
-            end: new Date(new Date(p.scheduled_at).getTime() + 60 * 60 * 1000),
+            start: parseApiDateTime(p.scheduled_at),
+            end: new Date(parseApiDateTime(p.scheduled_at).getTime() + 60 * 60 * 1000),
             resource: { platform: p.platform, status: p.status },
           }));
         setEvents(evts);

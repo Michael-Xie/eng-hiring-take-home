@@ -68,13 +68,26 @@ export const seriesApi = {
 };
 
 /**
- * Convert an ISO datetime string to the `YYYY-MM-DDTHH:mm` format
+ * The backend stores datetimes in UTC but returns them without a
+ * timezone suffix (naive). Append 'Z' so JavaScript parses them as
+ * UTC rather than local time.
+ */
+export function parseApiDateTime(value) {
+  if (!value) return null;
+  if (typeof value === "string" && !/[Zz]|[+-]\d{2}:\d{2}$/.test(value)) {
+    return new Date(value + "Z");
+  }
+  return new Date(value);
+}
+
+/**
+ * Convert an API datetime string to the `YYYY-MM-DDTHH:mm` format
  * expected by `<input type="datetime-local">` in the browser's
- * local timezone. `toISOString().slice(0, 16)` is NOT sufficient
- * because it returns UTC time.
+ * local timezone.
  */
 export function toDatetimeLocal(isoString) {
-  const d = new Date(isoString);
+  const d = parseApiDateTime(isoString);
+  if (!d || isNaN(d)) return "";
   const pad = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }

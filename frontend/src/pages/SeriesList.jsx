@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { seriesApi } from "../api/client";
+import { seriesApi, parseApiDateTime } from "../api/client";
 import { format } from "date-fns";
 
 export default function SeriesList() {
@@ -58,7 +58,7 @@ export default function SeriesList() {
                   </td>
                   <td>
                     {s.start_date
-                      ? format(new Date(s.start_date), "MMM d, yyyy HH:mm")
+                      ? format(parseApiDateTime(s.start_date), "MMM d, yyyy HH:mm")
                       : "—"}
                   </td>
                   <td>
