@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { postsApi } from "../api/client";
+import { postsApi, seriesApi } from "../api/client";
 import { format } from "date-fns";
 
 export default function PostsList() {
   const [posts, setPosts] = useState([]);
+  const [seriesMap, setSeriesMap] = useState({});
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState({ status: "", platform: "" });
 
@@ -13,10 +14,13 @@ export default function PostsList() {
     const params = {};
     if (filter.status) params.status = filter.status;
     if (filter.platform) params.platform = filter.platform;
-    postsApi
-      .list(params)
-      .then((data) => {
-        if (!cancelled) setPosts(data);
+    Promise.all([postsApi.list(params), seriesApi.list()])
+      .then(([postsData, seriesData]) => {
+        if (cancelled) return;
+        const map = {};
+        seriesData.forEach((s) => { map[s.id] = s.name; });
+        setSeriesMap(map);
+        setPosts(postsData);
       })
       .catch(() => {})
       .finally(() => {
@@ -86,7 +90,7 @@ export default function PostsList() {
                   <td><span className={`status status-${p.status}`}>{p.status}</span></td>
                   <td>
                     {p.series_id ? (
-                      <Link to={`/series/${p.series_id}`} className="platform">Series</Link>
+                      <Link to={`/series/${p.series_id}`} className="platform">{seriesMap[p.series_id] || "Series"}</Link>
                     ) : (
                       "—"
                     )}

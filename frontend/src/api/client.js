@@ -66,3 +66,15 @@ export const seriesApi = {
     api(`/series/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
   delete: (id) => api(`/series/${id}`, { method: "DELETE" }),
 };
+
+/**
+ * Convert an ISO datetime string to the `YYYY-MM-DDTHH:mm` format
+ * expected by `<input type="datetime-local">` in the browser's
+ * local timezone. `toISOString().slice(0, 16)` is NOT sufficient
+ * because it returns UTC time.
+ */
+export function toDatetimeLocal(isoString) {
+  const d = new Date(isoString);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}

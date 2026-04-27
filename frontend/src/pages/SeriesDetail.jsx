@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { seriesApi, postsApi } from "../api/client";
+import { seriesApi, postsApi, toDatetimeLocal } from "../api/client";
 import { format } from "date-fns";
 
 export default function SeriesDetail() {
@@ -172,9 +172,7 @@ export default function SeriesDetail() {
                           onClick={() => {
                             setEditingPostId(p.id);
                             setEditScheduledAt(
-                              p.scheduled_at
-                                ? new Date(p.scheduled_at).toISOString().slice(0, 16)
-                                : ""
+                              p.scheduled_at ? toDatetimeLocal(p.scheduled_at) : ""
                             );
                             setError("");
                           }}
